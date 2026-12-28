@@ -16,7 +16,7 @@ function Connection({ c }) {
 function CardBadge({ c }) {
   // stripe_customer_id is only saved after a Stripe checkout is completed, so it means a card was added.
   if (!c.hasStripe) return null;
-  return <span className="pill bg-emerald-50 text-emerald-700" title="This customer added a card in Stripe checkout">💳 Card added</span>;
+  return <span className="pill whitespace-nowrap bg-emerald-50 text-emerald-700" title="This customer added a card in Stripe checkout">💳 Card added</span>;
 }
 function Status({ c }) {
   return c.status === "suspended"
