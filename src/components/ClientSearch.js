@@ -13,6 +13,11 @@ function Connection({ c }) {
   if (c.whatsapp_number) return <span className="pill bg-amber-50 text-amber-700" title="A number is saved but Meta isn't connected, so the AI can't reply"><span className="h-1.5 w-1.5 rounded-full bg-amber-400" /> Number only</span>;
   return <span className="pill bg-canvas text-muted">Not connected</span>;
 }
+function CardBadge({ c }) {
+  // stripe_customer_id is only saved after a Stripe checkout is completed, so it means a card was added.
+  if (!c.hasStripe) return null;
+  return <span className="pill bg-emerald-50 text-emerald-700" title="This customer added a card in Stripe checkout">💳 Card added</span>;
+}
 function Status({ c }) {
   return c.status === "suspended"
     ? <span className="pill bg-red-50 text-red-600">Suspended</span>
@@ -22,7 +27,7 @@ function Status({ c }) {
 export default function ClientSearch({ clients, initialQ = "", initialFilter = "all" }) {
   const router = useRouter();
   const [q, setQ] = useState(initialQ);
-  const [filter, setFilter] = useState(initialFilter); // all | paying | trial | past_due | connected | not | suspended
+  const [filter, setFilter] = useState(initialFilter); // all | paying | trial | card | past_due | connected | not | suspended
   const filtered = clients.filter((c) => {
     const s = `${c.name || ""} ${c.owner_email || ""} ${c.whatsapp_number || ""} ${c.location || ""}`.toLowerCase();
     if (!s.includes(q.trim().toLowerCase())) return false;
@@ -31,6 +36,7 @@ export default function ClientSearch({ clients, initialQ = "", initialFilter = "
     if (filter === "suspended") return c.status === "suspended";
     if (filter === "paying") return c.sub_status === "active";
     if (filter === "trial") return c.sub_status === "trialing";
+    if (filter === "card") return c.hasStripe;
     if (filter === "past_due") return c.sub_status === "past_due";
     return true;
   });
@@ -41,7 +47,7 @@ export default function ClientSearch({ clients, initialQ = "", initialFilter = "
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email, number…" className="field max-w-sm" />
         <div className="flex rounded-xl border border-line bg-surface p-0.5">
-          {[["all", "All"], ["paying", "Paying"], ["trial", "Trial"], ["past_due", "Payment failed"], ["connected", "WhatsApp on"], ["not", "No WhatsApp"], ["suspended", "Suspended"]].map(([k, l]) => (
+          {[["all", "All"], ["paying", "Paying"], ["trial", "Trial"], ["card", "Card added"], ["past_due", "Payment failed"], ["connected", "WhatsApp on"], ["not", "No WhatsApp"], ["suspended", "Suspended"]].map(([k, l]) => (
             <button key={k} onClick={() => setFilter(k)} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${filter === k ? "bg-brand text-white" : "text-muted hover:text-text"}`}>{l}</button>
           ))}
         </div>
@@ -65,6 +71,7 @@ export default function ClientSearch({ clients, initialQ = "", initialFilter = "
               <span>{formatPhone(c.whatsapp_number) || "No number"}</span>
               <Connection c={c} />
               <span>{c.plan || "No plan"}{c.sub_status ? ` · ${c.sub_status}` : ""}</span>
+              <CardBadge c={c} />
               <span className="rounded-md bg-canvas px-2 py-0.5 font-semibold text-text">{c.count} bookings</span>
               <span className="ml-auto" onClick={(e) => e.preventDefault()}><DeleteCustomerButton id={c.id} name={c.name} hasStripe={c.hasStripe} compact /></span>
             </div>
@@ -102,7 +109,7 @@ export default function ClientSearch({ clients, initialQ = "", initialFilter = "
                   <td className="cell text-muted">{c.owner_email || "—"}</td>
                   <td className="cell font-mono text-[12.5px] text-muted">{formatPhone(c.whatsapp_number) || "—"}</td>
                   <td className="cell"><Connection c={c} /></td>
-                  <td className="cell text-muted">{c.plan || "—"}{c.sub_status ? <span className="block text-[11px]">{c.sub_status}</span> : null}</td>
+                  <td className="cell text-muted">{c.plan || "—"}{c.sub_status ? <span className="block text-[11px]">{c.sub_status}</span> : null}{c.hasStripe ? <span className="mt-1 block"><CardBadge c={c} /></span> : null}</td>
                   <td className="cell"><Status c={c} /></td>
                   <td className="cell"><span className="rounded-md bg-canvas px-2 py-1 text-xs font-semibold text-text">{c.count}</span></td>
                   <td className="cell text-right" onClick={(e) => e.stopPropagation()}><DeleteCustomerButton id={c.id} name={c.name} hasStripe={c.hasStripe} compact /></td>
