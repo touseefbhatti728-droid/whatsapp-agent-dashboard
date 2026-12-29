@@ -97,6 +97,7 @@ export default function ConnectWhatsApp({ connectedNumber, aiOn = true }) {
           phoneNumberId: info.phone_number_id || null,
           wabaId: info.waba_id || null,
           coexistence: !!coexistence || info.event === "FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING",
+          redirectUri: window.location.origin + window.location.pathname,
         })
           .then(function (r) {
             if (r && r.ok) {
