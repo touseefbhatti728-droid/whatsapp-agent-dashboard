@@ -42,11 +42,13 @@ export async function connectWhatsApp({ code, phoneNumberId, wabaId, coexistence
       const res = await fetch(url);
       const j = await res.json();
       if (res.ok && j.access_token) { accessToken = j.access_token; break; }
-      lastErr = j?.error?.message || lastErr;
-      if (!/redirect_uri/i.test(lastErr)) break; // a different problem — retrying won't help
+      const msg = j?.error?.message || "Token exchange failed";
+      // Keep the most useful message: the first one about redirect_uri, else the latest.
+      if (!/redirect_uri/i.test(lastErr)) lastErr = msg;
+      // An expired/used code won't work on any retry.
+      if (/expired|has been used/i.test(msg)) break;
     } catch (e) {
       lastErr = "Token exchange error: " + e.message;
-      break;
     }
   }
   if (!accessToken) return { ok: false, error: lastErr };
