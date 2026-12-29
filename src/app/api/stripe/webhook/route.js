@@ -133,6 +133,7 @@ export async function POST(req) {
         if (customerId) fields.stripe_customer_id = customerId;
         const { error } = await admin.from("businesses").update(fields).eq("id", businessId);
         console.log("STRIPE WEBHOOK checkout ->", businessId, JSON.stringify(fields), error ? error.message : "OK");
+        if (error) throw new Error(error.message);
         if (!error) {
           await alertOwner(businessId, status === "trialing"
             ? { title: `${(canonical(plan)) || "Your"} plan — free trial started`, body: renews ? `Your first payment is on ${fmtDay(renews)}.` : "Enjoy your free trial.", tag: "billing-checkout" }
@@ -141,9 +142,22 @@ export async function POST(req) {
       } else {
         console.log("STRIPE WEBHOOK: no business_id on checkout session");
       }
-    } else if (event.type.indexOf("customer.subscription.") === 0) {
-      const sub = event.data.object;
-      const businessId = sub.metadata && sub.metadata.business_id;
+    } else if (event.type.indexOf("customer.subscription.") === 0 || event.type === "invoice.payment_failed" || event.type === "invoice.paid") {
+      // Stripe can deliver events out of order, so an older snapshot could overwrite a newer
+      // status (e.g. "active" arriving after "past_due"). Always read the subscription fresh.
+      let sub = event.data.object;
+      if (event.type.indexOf("invoice.") === 0) {
+        const subId = sub.subscription || (sub.parent && sub.parent.subscription_details && sub.parent.subscription_details.subscription);
+        if (!subId) return new Response("ok", { status: 200 });
+        sub = await stripe.subscriptions.retrieve(typeof subId === "string" ? subId : subId.id);
+      } else if (event.type !== "customer.subscription.deleted") {
+        try { sub = await stripe.subscriptions.retrieve(sub.id); } catch (e) { console.log("STRIPE WEBHOOK refetch failed, using event copy:", e.message); }
+      }
+      let businessId = sub.metadata && sub.metadata.business_id;
+      if (!businessId && sub.customer) {
+        const { data: byCustomer } = await admin.from("businesses").select("id").eq("stripe_customer_id", typeof sub.customer === "string" ? sub.customer : sub.customer.id).maybeSingle();
+        businessId = byCustomer && byCustomer.id;
+      }
       const priceId = mainPriceId(sub);
       const plan = canonical(planByPrice()[priceId] || (sub.metadata && sub.metadata.plan));
       const status = mapStatus(sub.status);
@@ -153,13 +167,16 @@ export async function POST(req) {
         const fields = { sub_status: status };
         if (plan && status !== "cancelled") fields.plan = plan;
         if (renews) fields.renews_at = renews;
+        const { data: before } = await admin.from("businesses").select("sub_status").eq("id", businessId).maybeSingle();
         const { error } = await admin.from("businesses").update(fields).eq("id", businessId);
+        if (error) throw new Error(error.message);
         console.log("STRIPE WEBHOOK sub ->", businessId, JSON.stringify(fields), error ? error.message : "OK");
         await syncVoice(admin, businessId, sub, status);
 
         // Alert only on real changes (Stripe sends many small updates).
         const prev = (event.data.previous_attributes || {});
-        const prevStatus = prev.status ? mapStatus(prev.status) : null;
+        // Compare with what we had saved, so the same change (sent as two events) alerts only once.
+        const prevStatus = before && before.sub_status && before.sub_status !== status ? before.sub_status : null;
         if (!error && event.type === "customer.subscription.deleted") {
           await alertOwner(businessId, { title: "Subscription cancelled", body: "Choose a plan to keep your AI front desk running.", tag: "billing-status" });
         } else if (!error && prevStatus && prevStatus !== status) {
@@ -182,7 +199,9 @@ export async function POST(req) {
       }
     }
   } catch (e) {
+    // 500 makes Stripe retry later, so a database hiccup can't leave a plan out of date.
     console.log("STRIPE WEBHOOK error:", e.message);
+    return new Response("retry", { status: 500 });
   }
 
   return new Response("ok", { status: 200 });
