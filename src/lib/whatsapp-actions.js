@@ -10,7 +10,7 @@ const GV = process.env.FB_GRAPH_VERSION || "v21.0";
 // It exchanges the one-time code for a long-lived business token, subscribes our
 // app to the business's WhatsApp webhooks, and stores the number + token on the
 // user's business row so the AI can send/receive on their behalf.
-export async function connectWhatsApp({ code, phoneNumberId, wabaId, coexistence }) {
+export async function connectWhatsApp({ code, phoneNumberId, wabaId, coexistence, redirectUri }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Not signed in" };
@@ -25,21 +25,31 @@ export async function connectWhatsApp({ code, phoneNumberId, wabaId, coexistence
   }
 
   // 1) Exchange code -> business access token
+  // Meta sometimes ties the code to the page the SDK ran on ("redirect_uri must be identical").
+  // Try without redirect_uri first (normal Embedded Signup), then with the page URL, then empty.
   let accessToken;
-  try {
-    const url = `https://graph.facebook.com/${GV}/oauth/access_token`
-      + `?client_id=${encodeURIComponent(appId)}`
-      + `&client_secret=${encodeURIComponent(appSecret)}`
-      + `&code=${encodeURIComponent(code)}`;
-    const res = await fetch(url);
-    const j = await res.json();
-    if (!res.ok || !j.access_token) {
-      return { ok: false, error: j?.error?.message || "Token exchange failed" };
+  let lastErr = "Token exchange failed";
+  const tries = [null];
+  if (redirectUri && /^https:\/\/[^\s]+$/.test(String(redirectUri))) tries.push(String(redirectUri));
+  tries.push("");
+  for (const ru of tries) {
+    try {
+      const url = `https://graph.facebook.com/${GV}/oauth/access_token`
+        + `?client_id=${encodeURIComponent(appId)}`
+        + `&client_secret=${encodeURIComponent(appSecret)}`
+        + `&code=${encodeURIComponent(code)}`
+        + (ru === null ? "" : `&redirect_uri=${encodeURIComponent(ru)}`);
+      const res = await fetch(url);
+      const j = await res.json();
+      if (res.ok && j.access_token) { accessToken = j.access_token; break; }
+      lastErr = j?.error?.message || lastErr;
+      if (!/redirect_uri/i.test(lastErr)) break; // a different problem — retrying won't help
+    } catch (e) {
+      lastErr = "Token exchange error: " + e.message;
+      break;
     }
-    accessToken = j.access_token;
-  } catch (e) {
-    return { ok: false, error: "Token exchange error: " + e.message };
   }
+  if (!accessToken) return { ok: false, error: lastErr };
 
   // 1b) The browser's session-info message can be lost (popup closed early, race with the
   //     callback). Look the WABA and number up from the token instead of saving nothing.
