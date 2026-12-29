@@ -5,7 +5,10 @@ import { connectWhatsApp } from "@/lib/whatsapp-actions";
 import { toast } from "@/lib/toast";
 
 const FB_APP_ID = process.env.NEXT_PUBLIC_FB_APP_ID;
-const FB_CONFIG_ID = process.env.NEXT_PUBLIC_FB_CONFIG_ID;
+// "NextReply WA Embedded Signup" config (Login variation: WhatsApp Embedded Signup).
+// The old NEXT_PUBLIC_FB_CONFIG_ID (1150166930879959) is a "General" login config, so Meta
+// never showed the WhatsApp account / number steps. Config IDs are public, not secrets.
+const FB_CONFIG_ID = process.env.NEXT_PUBLIC_FB_WA_CONFIG_ID || "1491040939811944";
 const GV = process.env.NEXT_PUBLIC_FB_GRAPH_VERSION || "v21.0";
 
 export default function ConnectWhatsApp({ connectedNumber, aiOn = true }) {
