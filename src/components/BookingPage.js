@@ -7,6 +7,13 @@ const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const utcDay = (d) => new Date(`${d}T12:00:00Z`);
 const dayNum = (d) => utcDay(d).getUTCDate();
 const monthName = (d) => utcDay(d).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const shortMonth = (d) => utcDay(d).toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+// "December 2026", or "December 2026 – January 2027" when the two weeks cross a month.
+function rangeTitle(cells) {
+  const days = cells.filter(Boolean);
+  const a = monthName(days[0]), b = monthName(days[days.length - 1]);
+  return a === b ? a : `${a} – ${b}`;
+}
 const longDay = (d) => utcDay(d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const nice = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 
@@ -152,12 +159,14 @@ export default function BookingPage({ businessId, displayName, embed: embedProp 
 
       {(!needService || service) && cal && (
         <Section n={++n} title="Pick a day" summary={date && longDay(date)}>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{monthName(cal.today)}</p>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{rangeTitle(cal.cells)}</p>
           <div className="grid grid-cols-7 gap-1.5 text-center">
             {WEEK.map((w) => <span key={w} className="pb-1 text-[11px] font-medium text-muted">{w}</span>)}
             {cal.cells.map((d, i) => d ? (
               <button type="button" key={d} onClick={() => setDate(d)}
-                className={`aspect-square rounded-xl text-sm font-semibold transition ${date === d ? "bg-brand text-white" : d === cal.today ? "border border-brand/40 text-text hover:bg-brand-tint" : "text-text hover:bg-canvas"}`}>
+                aria-label={longDay(d)}
+                className={`flex aspect-square flex-col items-center justify-center rounded-xl text-sm font-semibold leading-none transition ${date === d ? "bg-brand text-white" : d === cal.today ? "border border-brand/40 text-text hover:bg-brand-tint" : "text-text hover:bg-canvas"}`}>
+                {dayNum(d) === 1 && <span className={`mb-0.5 text-[9px] font-bold uppercase tracking-wide ${date === d ? "text-white/80" : "text-brand"}`}>{shortMonth(d)}</span>}
                 {dayNum(d)}
               </button>
             ) : <span key={`b${i}`} />)}

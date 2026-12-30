@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import LogoMark from "@/components/LogoMark";
 
 export default function MobileNav({ appName, brandBlock, navContent, userBox }) {
   const [open, setOpen] = useState(false);
@@ -23,7 +24,7 @@ export default function MobileNav({ appName, brandBlock, navContent, userBox }) 
       {/* Top bar (mobile only) */}
       <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface/95 px-4 backdrop-blur md:hidden">
         <div className="flex items-center gap-2">
-          <div className="logo-mark h-8 w-8 text-xs">{appName.charAt(0)}</div>
+          <LogoMark appName={appName} className="h-8 w-8 text-xs" />
           <span className="truncate text-sm font-semibold text-text">{appName}</span>
         </div>
         <button

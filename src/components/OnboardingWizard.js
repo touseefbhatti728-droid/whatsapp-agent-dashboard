@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveOnboarding } from "@/lib/onboarding-actions";
 import ConnectWhatsApp from "@/components/ConnectWhatsApp";
+import LogoMark from "@/components/LogoMark";
 
 const STEPS = ["Business", "Services & Hours", "Knowledge", "Calendar", "WhatsApp"];
 
@@ -49,7 +50,7 @@ export default function OnboardingWizard({ initial = {}, appName = "NextReply" }
       <div className="mx-auto flex min-h-screen max-w-2xl flex-col px-5 py-10">
         {/* Header */}
         <div className="mb-8 flex items-center gap-2.5">
-          <div className="logo-mark h-9 w-9 text-sm">{appName.charAt(0)}</div>
+          <LogoMark appName={appName} className="h-9 w-9 text-sm" />
           <span className="text-lg font-bold tracking-tight text-text">{appName}</span>
         </div>
 

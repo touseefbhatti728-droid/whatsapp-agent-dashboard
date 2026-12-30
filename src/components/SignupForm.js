@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import LogoMark from "@/components/LogoMark";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -68,7 +69,7 @@ export default function SignupForm({ appName = "NextReply" }) {
       <div className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md">
           <div className="mb-7 flex items-center gap-2.5">
-            <div className="logo-mark h-9 w-9 text-sm">{appName.charAt(0)}</div>
+            <LogoMark appName={appName} className="h-9 w-9 text-sm" />
             <span className="text-lg font-bold tracking-tight text-text">{appName}</span>
           </div>
 
