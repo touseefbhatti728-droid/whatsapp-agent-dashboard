@@ -9,7 +9,7 @@ export async function getSetupSteps(supabase, biz) {
   const connected = !!((biz?.meta_phone_number_id && biz?.meta_access_token) || biz?.widget_seen_at || biz?.fb_page_id || biz?.ig_account_id || biz?.vapi_assistant_id);
   const steps = [
     { key: "services", label: "Add your services", sub: "So the AI knows what you offer and for how long", href: "/services", done: (svc.count || 0) > 0 },
-    { key: "frontdesk", label: "Set up your AI front desk", sub: "Name, tone, greeting and rules", href: "/ai-front-desk", done: !!(biz?.assistant_name || biz?.tone || biz?.first_greeting) },
+    { key: "frontdesk", label: "Set up your AI front desk", sub: "Name, tone, greeting and rules", href: "/ai-front-desk", done: !!(biz?.assistant_name || biz?.first_greeting) },
     { key: "channel", label: "Connect a channel", sub: "WhatsApp, your website, Facebook or Instagram", href: "/integrations", done: connected },
     { key: "plan", label: "Start your 7-day free trial", sub: "Switches the AI on for WhatsApp, Instagram and Messenger", href: "/billing", done: subOn },
     { key: "booking", label: "Get your first booking", sub: "Share your booking link", href: "/dashboard#links", done: (bookings.count || 0) > 0 },
