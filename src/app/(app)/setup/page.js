@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getActiveBusiness } from "@/lib/session";
 import { BACKEND_URL } from "@/lib/backend";
 import SetupWizard from "@/components/SetupWizard";
+import SetupChecklist from "@/components/SetupChecklist";
+import { getSetupSteps } from "@/lib/setup-steps";
 
 export default async function SetupPage() {
   const supabase = await createClient();
@@ -10,13 +12,21 @@ export default async function SetupPage() {
   const biz = await getActiveBusiness(user?.id);
   if (!biz) return <div className="card p-8 text-center text-sm text-muted">No business linked yet.</div>;
 
-  const { count: facts } = await supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("type", "document");
+  const [{ count: facts }, setup] = await Promise.all([
+    supabase.from("knowledge_items").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("type", "document"),
+    getSetupSteps(supabase, biz),
+  ]);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">Get set up in 3 steps</h1>
-        <p className="page-sub">Teach your AI from your website, put it on your site, and connect your channels. Works with WordPress, Wix, Shopify and any other website.</p>
+        <h1 className="page-title">Get set up</h1>
+        <p className="page-sub">Your checklist to go live. Click any step to do it — the next one is highlighted.</p>
+      </div>
+      <SetupChecklist steps={setup.steps} doneCount={setup.doneCount} pct={setup.pct} title={setup.doneCount === setup.total ? "You're all set — your AI receptionist is live" : "Your setup checklist"} />
+      <div className="pt-2">
+        <h2 className="text-[17px] font-semibold tracking-tight text-text">Quick start from your website</h2>
+        <p className="mt-0.5 text-sm text-muted">Have a website? Let the AI learn from it, add the chat to your site, and connect your channels — WordPress, Wix, Shopify or any other site.</p>
       </div>
       <SetupWizard
         state={{
