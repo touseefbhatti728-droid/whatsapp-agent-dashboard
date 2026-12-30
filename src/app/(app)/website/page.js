@@ -24,8 +24,8 @@ export default async function WebsitePage() {
       </div>
 
       {!live && (
-        <div className="card border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          These go live when your plan or free trial is active. <a href="/billing" className="font-semibold underline">Go to Billing</a>
+        <div className="card border-brand/20 bg-brand-tint/50 p-4 text-sm text-text">
+          Both already work on the <b>Free plan</b> — the booking page fully, and the website chat for up to 50 chats a month. Start a 7-day free trial for unlimited chats, photos, WhatsApp, Instagram and Messenger. <a href="/billing" className="font-semibold text-brand-dark underline">See plans</a>
         </div>
       )}
 
