@@ -35,8 +35,8 @@ export default function ShopifyCard({ domain }) {
         <li>Copy the Admin API access token (starts with <code>shpat_</code>) and paste it here with your store address.</li>
       </ol>
       <div className="grid gap-2 sm:grid-cols-2">
-        <input value={d} onChange={(e) => setD(e.target.value)} placeholder="mystore.myshopify.com" className="field" />
-        <input value={t} onChange={(e) => setT(e.target.value)} type="password" autoComplete="off" placeholder={domain ? "New token (to replace)" : "shpat_…"} className="field font-mono" />
+        <input value={d} onChange={(e) => setD(e.target.value)} placeholder="mystore.myshopify.com" name="shopify-store-domain" autoComplete="off" inputMode="url" spellCheck={false} data-1p-ignore data-lpignore="true" aria-label="Shopify store address" className="field" />
+        <input value={t} onChange={(e) => setT(e.target.value)} type="password" name="shopify-admin-token" autoComplete="new-password" data-1p-ignore data-lpignore="true" aria-label="Shopify Admin API access token" placeholder={domain ? "New token (to replace)" : "shpat_…"} className="field font-mono" />
       </div>
       <div className="flex gap-2">
         <button onClick={() => save(false)} disabled={busy} className="btn-brand px-4 py-2 text-sm disabled:opacity-60">{busy ? "Checking…" : domain ? "Update" : "Connect Shopify"}</button>
