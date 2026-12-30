@@ -9,6 +9,7 @@ import LiveInbox from "@/components/LiveInbox";
 import { getBranding } from "@/lib/branding";
 import { getSessionUser, getIsAdmin, getActiveBusiness } from "@/lib/session";
 import { stopManaging } from "@/lib/manage-actions";
+import LogoMark from "@/components/LogoMark";
 
 const S = { width: 19, height: 19, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round" };
 const IcCalendar = (<svg {...S}><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>);
@@ -77,8 +78,11 @@ export default async function AppLayout({ children }) {
   const apptsToday = todayRes.count || 0;
 
   // Plan features. Admins always get everything; customers get what their plan includes.
-  const planName = String(myBiz?.plan || "");
-  const hasChat = isAdmin || planRes.data?.chat_history === true;
+  // A plan only counts while it is paid or on trial; otherwise the business is on the Free plan.
+  const planOn = ["active", "trialing"].includes(myBiz?.sub_status);
+  const planName = planOn ? String(myBiz?.plan || "") : "";
+  // Same rule as the Conversations page: hidden only when the plan says "no chat history".
+  const hasChat = isAdmin || planRes.data?.chat_history !== false;
   const hasWebhooks = isAdmin || /^business$/i.test(planName);
 
   if ((!isAdmin || managing) && myBiz) {
@@ -160,7 +164,7 @@ export default async function AppLayout({ children }) {
   // Business switcher-style header: logo + the business you're working on + its plan
   const brandBlock = (
     <div className="flex items-center gap-2.5 px-1">
-      <div className="logo-mark h-9 w-9 text-[15px]">{appName.charAt(0)}</div>
+      <LogoMark appName={appName} className="h-9 w-9 text-[15px]" />
       <div className="min-w-0">
         <p className="truncate text-[14px] font-semibold tracking-tight text-text">{appName}</p>
         <p className="truncate text-[11.5px] text-muted">{/^nextreply$/i.test(appName) ? "AI receptionist" : "by NextReply"}</p>
@@ -172,7 +176,7 @@ export default async function AppLayout({ children }) {
     <div className="mt-3 flex items-center gap-2 rounded-xl bg-canvas px-2.5 py-1.5">
       <span className="text-[10px] font-semibold uppercase tracking-wide text-muted/80">Business</span>
       <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-text">{myBiz?.name || "Admin workspace"}</span>
-      {myBiz?.plan && <span className="shrink-0 rounded-md bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted">{myBiz.plan}</span>}
+      {myBiz && <span className="shrink-0 rounded-md bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-muted">{planName ? `${planName}${myBiz.sub_status === "trialing" ? " · trial" : ""}` : "Free"}</span>}
     </div>
   );
 
