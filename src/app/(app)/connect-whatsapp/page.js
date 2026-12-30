@@ -23,8 +23,20 @@ export default async function ConnectWhatsAppPage() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">Connect WhatsApp</h1>
-        <p className="page-sub">Connect the WhatsApp number your customers already message. Your AI receptionist starts replying right away.</p>
+        <p className="page-sub">Connect the WhatsApp number your customers already message. Your AI receptionist replies as soon as WhatsApp is connected and your plan or free trial is on.</p>
       </div>
+      {/* Until Meta approves NextReply as a Tech Provider, Meta's window can refuse new businesses.
+          Flip NEXT_PUBLIC_WA_SELF_SERVE=on (or delete this block) once approved. */}
+      {!biz?.meta_phone_number_id && process.env.NEXT_PUBLIC_WA_SELF_SERVE !== "on" && (
+        <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold">i</span>
+          <div className="space-y-1">
+            <p className="font-semibold">Meta is approving NextReply for WhatsApp right now</p>
+            <p>If Meta's window says it <i>"can't onboard customers at the moment"</i>, that's this approval — nothing is wrong with your account. It switches on by itself when Meta approves.</p>
+            <p>In the meantime, add your services, set up your AI front desk and put the website chat live. Want WhatsApp sooner? Email <a className="font-semibold underline" href="mailto:support@nextreply.io?subject=Connect%20my%20WhatsApp">support@nextreply.io</a> and we'll connect it with you.</p>
+          </div>
+        </div>
+      )}
       {/* "Connected" only when Meta's number id is saved — a typed number alone can't send. */}
       <ConnectWhatsApp
         connectedNumber={biz?.meta_phone_number_id ? (biz?.whatsapp_number || "connected") : null}
