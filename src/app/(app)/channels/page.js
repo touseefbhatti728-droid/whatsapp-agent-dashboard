@@ -17,6 +17,17 @@ export default async function ChannelsPage() {
         <h1 className="page-title">Instagram, Messenger & store</h1>
         <p className="page-sub">Connect your Facebook Page and its Instagram account — the same AI answers DMs, books appointments and hands over to you, all in one inbox.</p>
       </div>
+      {/* Until Meta approves Messenger/Instagram permissions for NextReply, Meta's window can refuse new Pages.
+          Set NEXT_PUBLIC_SOCIAL_SELF_SERVE=on (or delete this block) once approved. */}
+      {!biz.fb_page_id && process.env.NEXT_PUBLIC_SOCIAL_SELF_SERVE !== "on" && (
+        <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-bold">i</span>
+          <div className="space-y-1">
+            <p className="font-semibold">Instagram &amp; Messenger are being approved by Meta</p>
+            <p>Connecting your own Page opens as soon as Meta approves NextReply. If Meta's window shows an error or no Pages, that's why — nothing is wrong with your account. Email <a className="font-semibold underline" href="mailto:support@nextreply.io?subject=Connect%20Instagram%20%2F%20Messenger">support@nextreply.io</a> and we'll tell you the moment it's on.</p>
+          </div>
+        </div>
+      )}
       {!ready ? (
         <div className="card px-5 py-12 text-center">
           <p className="text-sm font-medium text-text">Not switched on yet</p>
