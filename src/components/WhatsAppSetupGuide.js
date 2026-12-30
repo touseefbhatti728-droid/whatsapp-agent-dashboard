@@ -15,7 +15,7 @@ const STEPS = [
     link: { href: "https://developers.facebook.com/requests", label: "Open Meta invites" },
   },
   {
-    title: "Click “I use the WhatsApp Business app on this number”",
+    title: "Pick “I use the WhatsApp Business app on this number”, then click Connect WhatsApp",
     body: "A Meta window opens. Log in with the Facebook account that manages your business (the same one that accepted the invite).",
   },
   {

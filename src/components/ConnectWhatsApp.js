@@ -14,6 +14,7 @@ const GV = process.env.NEXT_PUBLIC_FB_GRAPH_VERSION || "v21.0";
 export default function ConnectWhatsApp({ connectedNumber, aiOn = true }) {
   const [status, setStatus] = useState("idle"); // idle | connecting | saving | done | error
   const [msg, setMsg] = useState("");
+  const [coexist, setCoexist] = useState(true); // which way to connect: keep the WhatsApp Business app (default) or a new number
   const sessionRef = useRef({});
 
   useEffect(() => {
@@ -156,24 +157,35 @@ export default function ConnectWhatsApp({ connectedNumber, aiOn = true }) {
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <button
-          onClick={() => launch(true)}
-          disabled={busy}
-          className="flex flex-col items-start gap-1 rounded-xl border-2 border-[#25D366] bg-[#25D366]/5 p-4 text-left transition hover:bg-[#25D366]/10 disabled:opacity-60"
-        >
-          <span className="text-sm font-semibold text-text">I use the WhatsApp Business app on this number</span>
-          <span className="text-xs text-muted">Recommended. Keep using the app on your phone — your chats and contacts stay, and the AI replies too. You'll scan a QR code in the app.</span>
-        </button>
-        <button
-          onClick={() => launch(false)}
-          disabled={busy}
-          className="flex flex-col items-start gap-1 rounded-xl border border-line p-4 text-left transition hover:bg-black/[0.02] disabled:opacity-60"
-        >
-          <span className="text-sm font-semibold text-text">New number / not on WhatsApp</span>
-          <span className="text-xs text-muted">The number will work only through NextReply (it can't be used in the WhatsApp app at the same time).</span>
-        </button>
+      {/* 1) pick how — 2) one big Connect button */}
+      <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-muted">1. How do you use this number today?</p>
+      <div className="mt-2 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="How do you use this number">
+        {[
+          { v: true, title: "I use the WhatsApp Business app on this number", sub: "Recommended. Keep using the app on your phone — your chats and contacts stay, and the AI replies too. You'll scan a QR code in the app." },
+          { v: false, title: "New number / not on WhatsApp", sub: "The number will work only through NextReply (it can't be used in the WhatsApp app at the same time)." },
+        ].map((o) => {
+          const on = coexist === o.v;
+          return (
+            <button key={String(o.v)} type="button" role="radio" aria-checked={on} onClick={() => setCoexist(o.v)} disabled={busy}
+              className={`flex items-start gap-3 rounded-xl p-4 text-left transition disabled:opacity-60 ${on ? "border-2 border-[#25D366] bg-[#25D366]/5" : "border border-line hover:bg-black/[0.02]"}`}>
+              <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#25D366]" : "border-line"}`}>
+                {on && <span className="h-2.5 w-2.5 rounded-full bg-[#25D366]" />}
+              </span>
+              <span className="flex flex-col gap-1">
+                <span className="text-sm font-semibold text-text">{o.title}</span>
+                <span className="text-xs text-muted">{o.sub}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
+
+      <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-muted">2. Connect</p>
+      <button type="button" onClick={() => launch(coexist)} disabled={busy}
+        className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-3.5 text-base font-semibold text-white shadow-[0_10px_24px_-10px_rgba(37,211,102,0.8)] transition hover:bg-[#1fb257] disabled:opacity-60 sm:w-auto">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.3 5.2 4.6 2.5 1 3 1 3.5.9.7-.1 1.7-.7 1.9-1.4.2-.6.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2z"/></svg>
+        {busy ? "Connecting…" : connectedNumber ? "Reconnect WhatsApp" : "Connect WhatsApp"}
+      </button>
 
       {busy && <p className="mt-3 text-sm text-muted">Connecting… finish the steps in the Meta window.</p>}
 
