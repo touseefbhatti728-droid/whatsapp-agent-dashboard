@@ -2,7 +2,7 @@ import "./globals.css";
 import { getBranding } from "@/lib/branding";
 
 export const metadata = {
-  title: "Dashboard",
+  title: { default: "NextReply", template: "%s · NextReply" },
   description: "Manage your WhatsApp booking agent, businesses, and appointments.",
 };
 
