@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getActiveBusiness } from "@/lib/session";
 import StripeUpgradeButton, { ManageBillingButton } from "@/components/StripeUpgradeButton";
 import BillingToast from "@/components/BillingToast";
 import { Suspense } from "react";
@@ -36,8 +37,8 @@ export default async function BillingPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: businesses } = await supabase.from("businesses").select("*").eq("owner_id", user.id).order("created_at", { ascending: true });
-  const biz = businesses?.[0];
+  // The business being worked on (owners: theirs · admins: the customer they are managing).
+  const biz = await getActiveBusiness(user.id);
   const { data: plans } = await supabase.from("plans").select("name, price, interval, features, monthly_booking_limit, chat_history, sort").order("sort");
 
   let used = 0, limit = null;
